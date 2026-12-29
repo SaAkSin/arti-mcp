@@ -28,7 +28,7 @@ mkdir -p "$OUT/paravel"
 compile -gl -Cr -Co "-Fu$ROOT/src" "-FU$OUT/paravel" "-FE$OUT" "$ROOT/tests/ParavelTests.dpr"
 # The settings and the log
 mkdir -p "$MCP_TEST_DIR/site"
-PARAVEL_BASE_PATH="$MCP_TEST_DIR/site" "$OUT/ParavelTests"
+(cd "$MCP_TEST_DIR/site" && PARAVEL_BASE_PATH=$PWD "$OUT/ParavelTests")
 
 # The example. AI programs and the app share its tools.
 mkdir -p "$OUT/example"
@@ -44,7 +44,7 @@ answer() {
   echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"add_order","arguments":{"customer":"Kim"}}}'
   echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_orders"}}'
 } > "$MCP_TEST_DIR/questions"
-PARAVEL_BASE_PATH="$MCP_TEST_DIR/site" "$OUT/example/OrderWeb" mcp:start orders \
+(cd "$MCP_TEST_DIR/site" && PARAVEL_BASE_PATH=$PWD "$OUT/example/OrderWeb" mcp:start orders) \
   < "$MCP_TEST_DIR/questions" > "$MCP_TEST_DIR/answers"
 answer '1. Kim'
 HOME=$MCP_TEST_DIR XDG_CONFIG_HOME=$MCP_TEST_DIR "$OUT/example/OrderDesk" --mcp \
