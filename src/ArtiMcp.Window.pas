@@ -141,7 +141,10 @@ constructor TMcpWindow.CreateFor(Server: TMcpServer; const About: string;
   Language: TMcpLanguage);
 var
   Button: TButton;
+  Safety: TLabel;
   Name: string;
+  { How much more than two lines the text about the app needs }
+  More: Integer;
 
   function NewLabel(Y, Height: Integer; const Text: string): TLabel;
   begin
@@ -166,20 +169,24 @@ begin
   BorderStyle := bsDialog;
   Position := poScreenCenter;
   ClientWidth := 520;
-  ClientHeight := 372;
   FAllow := TCheckBox.Create(Self);
   FAllow.Parent := Self;
   FAllow.SetBounds(20, 18, 480, 22);
   FAllow.Caption := Format(Texts[Language, tiAllow], [Name]);
   FAllow.Checked := Server.Enabled;
   FAllow.OnClick := AllowClick;
-  NewLabel(48, 36, Trim(About + ' ' + Texts[Language, tiSafe]));
-  FState := NewLabel(92, 18, '');
-  NewLabel(124, 18, Texts[Language, tiOnce]);
+  Safety := NewLabel(48, 36, Trim(About + ' ' + Texts[Language, tiSafe]));
+  Safety.AutoSize := True;
+  More := 0;
+  if Safety.Height > 36 then
+    More := Safety.Height - 36;
+  ClientHeight := 372 + More;
+  FState := NewLabel(92 + More, 18, '');
+  NewLabel(124 + More, 18, Texts[Language, tiOnce]);
   FClients := TComboBox.Create(Self);
   FClients.Parent := Self;
   FClients.Style := csDropDownList;
-  FClients.SetBounds(20, 150, 384, 26);
+  FClients.SetBounds(20, 150 + More, 384, 26);
   FClients.Items.Add('Claude Code');
   if Language = mlKorean then
     FClients.Items.Add('Codex와 ChatGPT')
@@ -191,7 +198,7 @@ begin
   FClients.OnChange := ClientChange;
   FCopy := TButton.Create(Self);
   FCopy.Parent := Self;
-  FCopy.SetBounds(416, 150, 84, 26);
+  FCopy.SetBounds(416, 150 + More, 84, 26);
   FCopy.Caption := Texts[Language, tiCopy];
   FCopy.OnClick := CopyClick;
   FMemo := TMemo.Create(Self);
@@ -203,10 +210,10 @@ begin
   {$else}
   FMemo.Font.Name := 'Menlo';
   {$endif}
-  FMemo.SetBounds(20, 186, 480, 132);
+  FMemo.SetBounds(20, 186 + More, 480, 132);
   Button := TButton.Create(Self);
   Button.Parent := Self;
-  Button.SetBounds(416, 330, 84, 26);
+  Button.SetBounds(416, 330 + More, 84, 26);
   Button.Caption := Texts[Language, tiClose];
   Button.Default := True;
   Button.Cancel := True;

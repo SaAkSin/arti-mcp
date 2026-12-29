@@ -592,6 +592,56 @@ begin
   Check(Demo.Changes > 0, 'The app hears of it');
 end;
 
+{ The app can have more to say about what AI programs do. }
+procedure TestLongText;
+var
+  Short, Long: TMcpWindow;
+begin
+  StartTest('Long text');
+  Short := TMcpWindow.CreateFor(Demo.Server, 'Short.', mlEnglish);
+  Long := TMcpWindow.CreateFor(Demo.Server, StringOfChar('w', 40) + StringReplace(
+    StringOfChar('x', 60), 'x', ' many words', [rfReplaceAll]), mlEnglish);
+  try
+    Check(Long.ClientHeight > Short.ClientHeight, 'The window grows');
+    CheckEquals(Long.ClientHeight - Short.ClientHeight, Long.Memo.Top - Short.Memo.Top,
+      'and what is below moves');
+    CheckEquals(Short.Memo.Height, Long.Memo.Height, 'as it is');
+  finally
+    Long.Free;
+    Short.Free;
+  end;
+end;
+
+var
+  Saved: string;
+
+procedure SaveSwitch(Allowed: Boolean);
+begin
+  Saved := Saved + BoolToStr(Allowed, 'on ', 'off ');
+end;
+
+{ An app that writes its settings itself, and is started from another place }
+procedure TestOwnPlaces;
+var
+  Old, App: TMcpApp;
+begin
+  StartTest('Own places');
+  CheckEquals(ExpandFileName(ParamStr(0)), AppExecutable, 'The program that is running');
+  Old := McpApp;
+  App := Old;
+  App.Executable := '/a/other';
+  App.SaveSwitch := SaveSwitch;
+  SetMcpApp(App);
+  try
+    CheckEquals('/a/other', AppExecutable, 'Another program');
+    AllowMcp(False);
+    CheckEquals('off ', Saved, 'The app writes the switch');
+    Check(McpAllowed, 'and the package does not');
+  finally
+    SetMcpApp(Old);
+  end;
+end;
+
 { Only the user can connect. }
 {$ifdef UNIX}
 procedure TestSafety;
@@ -847,6 +897,8 @@ begin
     Demo := TDemo.Create;
     TestOff;
     TestWindow;
+    TestLongText;
+    TestOwnPlaces;
     TestSafety;
     TestConnection;
     TestLater;
