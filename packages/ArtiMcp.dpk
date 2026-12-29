@@ -1,0 +1,20 @@
+package ArtiMcp;
+
+{$DESCRIPTION 'Arti MCP: lets AI programs use an app'}
+
+requires
+  rtl,
+  vcl,
+  designide;
+
+contains
+  McpReg in '../design/McpReg.pas',
+  ArtiMcp.App in '../src/ArtiMcp.App.pas',
+  ArtiMcp.Tools in '../src/ArtiMcp.Tools.pas',
+  ArtiMcp.Protocol in '../src/ArtiMcp.Protocol.pas',
+  ArtiMcp.Channel in '../src/ArtiMcp.Channel.pas',
+  ArtiMcp.Bridge in '../src/ArtiMcp.Bridge.pas',
+  ArtiMcp.Server in '../src/ArtiMcp.Server.pas',
+  ArtiMcp.Window in '../src/ArtiMcp.Window.pas';
+
+end.
