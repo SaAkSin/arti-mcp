@@ -20,6 +20,8 @@ type
   { The tools of the app in the form of "tools/list", see ArtiMcp.Tools. The caller frees them. It
     is also called while the app is closed, in a process without a window. }
   TMcpToolList = function: TJSONArray;
+  { Writes Enabled of the section Mcp into SettingsFile, at once }
+  TMcpSaveSwitch = procedure(Allowed: Boolean);
 
   TMcpApp = record
     { How AI programs call it: letters, digits and hyphens, such as order-desk }
@@ -35,6 +37,12 @@ type
     OpenTool: string;
     { The .ini file with the setting. The socket is in the same directory. }
     SettingsFile: string;
+    { For an app that keeps this file in memory and would write over the setting. Without it
+      the package writes the file itself. }
+    SaveSwitch: TMcpSaveSwitch;
+    { The program that AI programs start. Without it, the one that is running. An app that
+      starts another copy of itself names the one that stays in its place. }
+    Executable: string;
     { How long the app may take to start, in milliseconds }
     StartTime: Integer;
     Tools: TMcpToolList;
@@ -50,7 +58,7 @@ procedure SetMcpApp(const App: TMcpApp);
 
 { The directory for the settings of an app with this name }
 function McpSettingsDirectory(const Name: string): string;
-{ The program itself, as an AI program has to start it }
+{ The program as an AI program has to start it }
 function AppExecutable: string;
 { Whether the user lets AI programs in. It is off at first. }
 function McpAllowed: Boolean;
@@ -118,7 +126,9 @@ end;
 
 function AppExecutable: string;
 begin
-  Result := ExpandFileName(ParamStr(0));
+  Result := Current.Executable;
+  if Result = '' then
+    Result := ExpandFileName(ParamStr(0));
 end;
 
 { It is read again each time, as the other process may have changed it. }
@@ -144,6 +154,11 @@ procedure AllowMcp(Value: Boolean);
 var
   Ini: TIniFile;
 begin
+  if Assigned(McpApp.SaveSwitch) then
+  begin
+    McpApp.SaveSwitch(Value);
+    Exit;
+  end;
   ForceDirectories(ExtractFilePath(McpApp.SettingsFile));
   Ini := TIniFile.Create(McpApp.SettingsFile);
   try
