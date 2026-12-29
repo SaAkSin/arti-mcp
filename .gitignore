@@ -1,0 +1,5 @@
+/build/
+*.o
+*.ppu
+.DS_Store
+arti.cfg
